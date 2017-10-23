@@ -31,14 +31,14 @@ abstract class Controller {
 
 	public function getPost( $arg = null ) {
 		if ( is_null( $arg ) ) {
-			return new \TimberPost();
+			return new \Timber\Post();
 		}
 
 		if ( is_array( $arg ) ) {
 			return Timber::get_post( $arg );
 		}
 
-		return new \TimberPost( $arg );
+		return new \Timber\Post( $arg );
 	}
 
 	public function getPosts( $args ) {
@@ -46,6 +46,6 @@ abstract class Controller {
 	}
 
 	public function getMenu( $id ) {
-		return new \TimberMenu( $id );
+		return new \Timber\Menu( $id );
 	}
 }
