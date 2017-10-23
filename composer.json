@@ -1,0 +1,19 @@
+{
+    "name": "sumedia/spinion",
+    "require": {
+        "timber/timber": "*",
+        "phpunit/phpunit": "^6.1"
+    },
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Sumedia",
+            "email": "backend@sumedia.nl"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "Spinion\\": "lib"
+        }
+    }
+}
