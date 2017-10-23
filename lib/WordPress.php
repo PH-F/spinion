@@ -14,13 +14,15 @@ class WordPress {
 		'page'    => true,
 		'single'  => true,
 		'archive' => true,
-		'home'    => true
+		'home'    => true,
+		'posts'   => true,
+		'search'  => true,
 	];
 
 	public function fallbackTemplates() {
 		add_action( 'wp', [ $this, 'customTemplates' ], 99 );
 
-		add_action( 'template_redirect', [ $this, 'custom404' ] );
+		add_action( 'template_redirect', [ $this, 'customRedirects' ] );
 	}
 
 	public function customTemplates() {
@@ -73,13 +75,21 @@ class WordPress {
 		return $template;
 	}
 
-	public function custom404() {
+	public function customRedirects() {
 		if ( $this->controller_templates['404'] && is_404() ) {
 			( new NotFound() )->showPage();
 			exit;
 		}
-		if ( $this->controller_templates['home'] && is_home() ) {
+		if ( $this->controller_templates['home'] && is_front_page() ) {
 			( new Home() )->showPage();
+			exit;
+		}
+		if ( $this->controller_templates['posts'] && is_home() ) {
+			( new Posts() )->showPage();
+			exit;
+		}
+		if ( $this->controller_templates['search'] && is_search() ) {
+			( new Search() )->showPage();
 			exit;
 		}
 	}
