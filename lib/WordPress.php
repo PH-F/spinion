@@ -87,7 +87,7 @@ class WordPress {
 			exit;
 		}
 		if ( $this->controller_templates['posts'] && is_home() ) {
-			( new Posts() )->showPage();
+			( new Post() )->showPage();
 			exit;
 		}
 		if ( $this->controller_templates['search'] && is_search() ) {
