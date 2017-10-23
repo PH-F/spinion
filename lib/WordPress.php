@@ -39,6 +39,14 @@ class WordPress {
 		if ( $this->controller_templates['page'] ) {
 			add_filter( 'page_template', [ $this, 'overridePageTemplates' ] );
 		}
+		if ( $this->controller_templates['search'] && is_search() ) {
+			add_filter( 'template_include', [ $this, 'overrideSearchTemplates' ] );
+		}
+	}
+
+	public function overrideSearchTemplates() {
+		( new Search() )->showPage();
+		exit;
 	}
 
 	public function overridePostTemplates( $template ) {
@@ -89,21 +97,6 @@ class WordPress {
 		if ( $this->controller_templates['posts'] && is_home() ) {
 			( new Post() )->showPage();
 			exit;
-		}
-		if ( $this->controller_templates['search'] && is_search() ) {
-			global $wp_rewrite;
-			if ( ! isset( $wp_rewrite ) || ! is_object( $wp_rewrite ) || ! $wp_rewrite->get_search_permastruct() ) {
-				return;
-			}
-
-			$search_base = $wp_rewrite->search_base;
-			if ( is_search() && ! is_admin() && strpos( $_SERVER['REQUEST_URI'], "/{$search_base}/" ) === false && strpos( $_SERVER['REQUEST_URI'], '&' ) === false ) {
-				wp_redirect( get_search_link() );
-				exit();
-			} else {
-				( new Search() )->showPage();
-				exit;
-			}
 		}
 	}
 
