@@ -7,6 +7,8 @@ use Controllers\Single;
 use Controllers\Archive;
 use Controllers\Page;
 use Controllers\NotFound;
+use Controllers\Post;
+use Controllers\Search;
 
 class WordPress {
 	public $controller_templates = [
