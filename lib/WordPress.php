@@ -23,7 +23,6 @@ class WordPress {
 
 	public function fallbackTemplates() {
 		add_action( 'wp', [ $this, 'customTemplates' ], 99 );
-
 		add_action( 'template_redirect', [ $this, 'customRedirects' ] );
 	}
 
@@ -31,17 +30,23 @@ class WordPress {
 		if ( $this->controller_templates['single'] ) {
 			add_filter( 'single_template', [ $this, 'overridePostTemplates' ] );
 		}
-
 		if ( $this->controller_templates['archive'] ) {
 			add_filter( 'archive_template', [ $this, 'overrideArchiveTemplates' ] );
 		}
-
 		if ( $this->controller_templates['page'] ) {
 			add_filter( 'page_template', [ $this, 'overridePageTemplates' ] );
 		}
 		if ( $this->controller_templates['search'] && is_search() ) {
 			add_filter( 'template_include', [ $this, 'overrideSearchTemplates' ] );
 		}
+		if ( $this->controller_templates['posts'] && is_home() ) {
+			add_filter( 'template_include', [ $this, 'overridePostsTemplates' ] );
+		}
+	}
+
+	public function overridePostsTemplates() {
+		( new Post() )->showPage();
+		exit;
 	}
 
 	public function overrideSearchTemplates() {
@@ -92,10 +97,6 @@ class WordPress {
 		}
 		if ( $this->controller_templates['home'] && is_front_page() ) {
 			( new Home() )->showPage();
-			exit;
-		}
-		if ( $this->controller_templates['posts'] && is_home() ) {
-			( new Post() )->showPage();
 			exit;
 		}
 	}
