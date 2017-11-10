@@ -19,8 +19,11 @@ abstract class PostType {
 	public $capability_type;
 	public $hierarchical;
 	public $menu_position;
+	public $menu_icon;
 	public $supports;
 	public $show_in_menu;
+	public $exclude_from_search;
+	public $publicly_queryable;
 
 	final public function __construct() {
 		if ( ! isset( $this->id ) ) {
@@ -184,6 +187,18 @@ abstract class PostType {
 
 		if ( isset( $this->show_in_nav_menus ) ) {
 			$args['show_in_nav_menus'] = $this->show_in_nav_menus;
+		}
+
+		if ( isset( $this->exclude_from_search ) ) {
+			$args['exclude_from_search'] = $this->exclude_from_search;
+		}
+
+		if ( isset( $this->publicly_queryable ) ) {
+			$args['publicly_queryable'] = $this->publicly_queryable;
+		}
+
+		if ( isset( $this->menu_icon ) ) {
+			$args['menu_icon'] = $this->menu_icon;
 		}
 
 		return $args;
