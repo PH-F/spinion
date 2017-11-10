@@ -53,8 +53,11 @@ abstract class PostType {
 
 		if ( ! post_type_exists( $this->id ) ) {
 			add_action( 'init', [ $this, 'init' ] );
-			add_action( 'wp', [ $this, 'fallbackTemplates' ] );
-			add_action( 'template_redirect', [ $this, 'controllers' ], 1 );
+			if ( isset( $this->controller ) ) {
+				add_action( 'template_redirect', [ $this, 'controllers' ], 1 );
+			} else {
+				add_action( 'wp', [ $this, 'fallbackTemplates' ] );
+			}
 		}
 	}
 
@@ -64,15 +67,15 @@ abstract class PostType {
 
 	public function controllers() {
 		global $post;
-		if ( ! $post || $post->post_type != $this->id || is_tax() ) {
+		if ( ! $post || $post->post_type != $this->id || is_tax() || is_admin() ) {
 			return false;
 		}
 
-		if ( $this->public && is_single() ) {
+		if ( $this->public && is_single() && ! is_admin() ) {
 			$this->singleController();
 		}
 
-		if ( $this->has_archive && is_archive() && ! is_tax() ) {
+		if ( $this->has_archive && is_archive() && ! is_tax() && ! is_admin() ) {
 			$this->archiveController();
 		}
 	}
@@ -80,14 +83,14 @@ abstract class PostType {
 	public function fallbackTemplates() {
 		global $post;
 
-		if ( ! $post || $post->post_type != $this->id ) {
+		if ( ! $post || $post->post_type != $this->id || is_tax() || is_admin() ) {
 			return false;
 		}
 
-		if ( $this->public && is_single() ) {
+		if ( $this->public && is_single() && ! is_admin() ) {
 			try {
-				$class  = 'Controllers\Single' . Inflector::classify( $this->id );
-				( new $class() )->showPage();
+				$class = 'Controllers\\' . Inflector::classify( $this->id );
+				( new $class() )->single();
 			} catch ( SpinionPostTypeException $e ) {
 				echo $e->getMessage();
 			}
@@ -95,10 +98,10 @@ abstract class PostType {
 			exit;
 		}
 
-		if ( $this->has_archive && is_archive() && ! is_tax() ) {
+		if ( $this->has_archive && is_archive() && ! is_tax() && ! is_admin() ) {
 			try {
-				$class  = 'Controllers\Archive' . Inflector::classify( $this->id );
-				( new $class() )->showPage();
+				$class = 'Controllers\\' . Inflector::classify( $this->id );
+				( new $class() )->archive();
 			} catch ( SpinionPostTypeException $e ) {
 				echo $e->getMessage();
 			}
@@ -110,9 +113,9 @@ abstract class PostType {
 	public function singleController() {
 		if ( isset( $this->controller ) ) {
 			try {
-				$class  = 'Controllers\Single' . $this->controller;
+				$class  = 'Controllers\\' . $this->controller;
 				$single = new $class();
-				$single->showPage();
+				$single->single();
 			} catch ( SpinionPostTypeException $e ) {
 				echo $e->getMessage();
 			}
@@ -124,9 +127,9 @@ abstract class PostType {
 	public function archiveController() {
 		if ( isset( $this->controller ) ) {
 			try {
-				$class   = 'Controllers\Archive' . $this->controller;
+				$class   = 'Controllers\\' . $this->controller;
 				$archive = new $class();
-				$archive->showPage();
+				$archive->archive();
 			} catch ( SpinionPostTypeException $e ) {
 				echo $e->getMessage();
 			}

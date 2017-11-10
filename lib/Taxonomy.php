@@ -47,8 +47,11 @@ abstract class Taxonomy {
 
 		if ( ! taxonomy_exists( $this->id ) ) {
 			add_action( 'init', [ $this, 'init' ] );
-			add_action( 'wp', [ $this, 'fallbackTemplates' ] );
-			add_action( 'template_redirect', [ $this, 'controllers' ], 1 );
+			if ( isset( $this->controller ) ) {
+				add_action( 'template_redirect', [ $this, 'controllers' ], 1 );
+			} else {
+				add_action( 'wp', [ $this, 'fallbackTemplates' ] );
+			}
 		}
 	}
 
@@ -57,30 +60,29 @@ abstract class Taxonomy {
 	}
 
 	public function controllers() {
-
 		$object = get_queried_object();
 
-		if ( ! $object || ( isset( $object->taxonomy ) && $object->taxonomy != $this->id ) ) {
+		if ( ! $object || ( isset( $object->taxonomy ) && $object->taxonomy != $this->id ) || is_admin() ) {
 			return false;
 		}
 
-		if ( $this->public && ( isset( $object->term_id ) && term_exists( $object->term_id ) ) ) {
-			$this->termController();
+		if ( $this->public && ( isset( $object->term_id ) && term_exists( $object->term_id ) ) && ! is_admin() ) {
+			$this->taxonomyController();
 		}
 	}
 
 	public function fallbackTemplates() {
 		$object = get_queried_object();
 
-		if ( ! $object || ( isset( $object->taxonomy ) && $object->taxonomy != $this->id ) ) {
+		if ( ! $object || ( isset( $object->taxonomy ) && $object->taxonomy != $this->id ) || is_admin() ) {
 			return false;
 		}
 
-		if ( $this->public && ( isset( $object->term_id ) && term_exists( $object->term_id ) ) ) {
+		if ( $this->public && ( isset( $object->term_id ) && term_exists( $object->term_id ) ) && ! is_admin() ) {
 			try {
-				$class  = 'Controllers\Term' . Inflector::classify( $this->id );
+				$class  = 'Controllers\\' . Inflector::classify( $this->id );
 				$single = new $class();
-				$single->showPage();
+				$single->view();
 			} catch ( SpinionTaxonomyException $e ) {
 				echo $e->getMessage();
 			}
@@ -89,12 +91,12 @@ abstract class Taxonomy {
 		}
 	}
 
-	public function termController() {
+	public function taxonomyController() {
 		if ( isset( $this->controller ) ) {
 			try {
-				$class  = 'Controllers\Term' . $this->controller;
+				$class  = 'Controllers\\' . $this->controller;
 				$single = new $class();
-				$single->showPage();
+				$single->view();
 			} catch ( SpinionTaxonomyException $e ) {
 				echo $e->getMessage();
 			}

@@ -45,18 +45,18 @@ class WordPress {
 	}
 
 	public function overridePostsTemplates() {
-		( new Post() )->showPage();
+		( new Post() )->index();
 		exit;
 	}
 
 	public function overrideSearchTemplates() {
-		( new Search() )->showPage();
+		( new Search() )->index();
 		exit;
 	}
 
 	public function overridePostTemplates( $template ) {
 		if ( $template === '' || basename( $template ) == 'single.php' ) {
-			( new Single() )->showPage();
+			( new Post() )->single();
 			exit;
 		}
 
@@ -65,7 +65,7 @@ class WordPress {
 
 	public function overrideArchiveTemplates( $template ) {
 		if ( $template === '' || basename( $template ) == 'archive.php' ) {
-			( new Archive() )->showPage();
+			( new Post() )->archive();
 			exit;
 		}
 
@@ -74,7 +74,7 @@ class WordPress {
 
 	public function overridePageTemplates( $template ) {
 		if ( $template === '' || basename( $template ) == 'page.php' ) {
-			( new Page() )->showPage();
+			( new Page() )->view();
 			exit;
 		}
 
@@ -83,20 +83,34 @@ class WordPress {
 			$class     = 'Controllers\\' . $classname;
 
 			$page = new $class();
-			$page->showPage();
+			$page->view();
 			exit;
 		}
 
 		return $template;
 	}
 
+	private function _current_url() {
+		if ( isset( $_SERVER['REQUEST_URI'] ) ) {
+			$protocol = ( ( ! empty( $_SERVER['HTTPS'] ) && $_SERVER['HTTPS'] != 'off' ) || $_SERVER['SERVER_PORT'] == 443 ) ? "https://" : "http://";
+
+			return rtrim( $protocol . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'], '/' );
+		}
+	}
+
 	public function customRedirects() {
 		if ( $this->controller_templates['404'] && is_404() ) {
-			( new NotFound() )->showPage();
+			( new NotFound() )->view();
 			exit;
 		}
-		if ( $this->controller_templates['home'] && is_front_page() ) {
-			( new Home() )->showPage();
+		if ( $this->controller_templates['home'] && is_front_page() && home_url() == $this->_current_url() ) {
+			( new Home() )->view();
+			exit;
+		} else if ( is_front_page() ) {
+			global $wp_query;
+			$wp_query->set_404();
+
+			( new NotFound() )->view();
 			exit;
 		}
 	}

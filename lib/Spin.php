@@ -20,6 +20,7 @@ class Spin {
 		$spin_wp                       = new WordPress();
 		$spin_wp->controller_templates = $this->controller_templates;
 		$spin_wp->fallbackTemplates();
+
 		if ( $this->removeWpJunk ) {
 			$spin_wp->removeJunk();
 		}

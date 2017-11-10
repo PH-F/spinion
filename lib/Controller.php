@@ -8,8 +8,6 @@ abstract class Controller {
 	public $context;
 	public $params;
 
-	abstract protected function showPage();
-
 	public function __construct( $params = [] ) {
 		// Initialize Context
 		$this->context = Timber::get_context();
