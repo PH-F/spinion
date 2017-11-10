@@ -2,6 +2,7 @@
 
 namespace Spinion;
 
+use Doctrine\Common\Inflector\Inflector;
 use Exceptions\SpinionPostTypeException;
 
 abstract class PostType {
@@ -53,7 +54,6 @@ abstract class PostType {
 		if ( ! post_type_exists( $this->id ) ) {
 			add_action( 'init', [ $this, 'init' ] );
 			add_action( 'wp', [ $this, 'fallbackTemplates' ] );
-
 			add_action( 'template_redirect', [ $this, 'controllers' ], 1 );
 		}
 	}
@@ -64,7 +64,7 @@ abstract class PostType {
 
 	public function controllers() {
 		global $post;
-		if ( ! $post || $post->post_type != $this->id ) {
+		if ( ! $post || $post->post_type != $this->id || is_tax() ) {
 			return false;
 		}
 
@@ -72,24 +72,39 @@ abstract class PostType {
 			$this->singleController();
 		}
 
-		if ( $this->has_archive ) {
+		if ( $this->has_archive && is_archive() && ! is_tax() ) {
 			$this->archiveController();
 		}
 	}
 
 	public function fallbackTemplates() {
 		global $post;
+
 		if ( ! $post || $post->post_type != $this->id ) {
 			return false;
 		}
 
-		add_filter( 'single_template', function ( $template ) {
-			return get_template_directory() . '/controllers/single-' . $this->id . '.php';
-		} );
+		if ( $this->public && is_single() ) {
+			try {
+				$class  = 'Controllers\Single' . Inflector::classify( $this->id );
+				( new $class() )->showPage();
+			} catch ( SpinionPostTypeException $e ) {
+				echo $e->getMessage();
+			}
 
-		add_filter( 'archive_template', function ( $template ) {
-			return get_template_directory() . '/controllers/archive-' . $this->id . '.php';
-		} );
+			exit;
+		}
+
+		if ( $this->has_archive && is_archive() && ! is_tax() ) {
+			try {
+				$class  = 'Controllers\Archive' . Inflector::classify( $this->id );
+				( new $class() )->showPage();
+			} catch ( SpinionPostTypeException $e ) {
+				echo $e->getMessage();
+			}
+
+			exit;
+		}
 	}
 
 	public function singleController() {
