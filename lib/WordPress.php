@@ -94,7 +94,19 @@ class WordPress {
 		if ( isset( $_SERVER['REQUEST_URI'] ) ) {
 			$protocol = ( ( ! empty( $_SERVER['HTTPS'] ) && $_SERVER['HTTPS'] != 'off' ) || $_SERVER['SERVER_PORT'] == 443 ) ? "https://" : "http://";
 
-			return rtrim( $protocol . $_SERVER['HTTP_HOST'] . strtok($_SERVER['REQUEST_URI'], '?'), '/' );
+			return rtrim( $protocol . $_SERVER['HTTP_HOST'] . strtok( $_SERVER['REQUEST_URI'], '?' ), '/' );
+		}
+	}
+
+	private function _home_url() {
+		if ( home_url() != $this->_current_url() ) {
+			if ( class_exists( 'Polylang' ) ) {
+				return rtrim( pll_home_url(), '/' );
+			} else {
+				return rtrim( home_url(), '/' );
+			}
+		} else {
+			return rtrim( home_url(), '/' );
 		}
 	}
 
@@ -103,7 +115,8 @@ class WordPress {
 			( new NotFound() )->view();
 			exit;
 		}
-		if ( $this->controller_templates['home'] && is_front_page() && home_url() == $this->_current_url() ) {
+
+		if ( $this->controller_templates['home'] && is_front_page() && $this->_home_url() == $this->_current_url() ) {
 			( new Home() )->view();
 			exit;
 		} else if ( is_front_page() ) {
@@ -116,11 +129,6 @@ class WordPress {
 	}
 
 	public function removeJunk() {
-		remove_action( 'do_feed_rdf', 'do_feed_rdf', 10, 1 );
-		remove_action( 'do_feed_rss', 'do_feed_rss', 10, 1 );
-		remove_action( 'do_feed_rss2', 'do_feed_rss2', 10, 1 );
-		remove_action( 'do_feed_atom', 'do_feed_atom', 10, 1 );
-
 		remove_action( 'wp_head', 'wp_generator' );
 		remove_action( 'wp_head', 'rel_canonical' );
 		remove_action( 'wp_head', 'feed_links_extra', 3 );
