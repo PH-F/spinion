@@ -142,13 +142,17 @@ class Route {
 	 * @return bool Returns true if methods match up and false if not
 	 */
 	private function checkMethods() {
-		if ( isset( $this->methods )
-		     && ! in_array( $_SERVER['REQUEST_METHOD'], $this->methods )
-		) {
+		if ( isset( $_SERVER['REQUEST_METHOD'] ) ) {
+			if ( isset( $this->methods )
+			     && ! in_array( $_SERVER['REQUEST_METHOD'], $this->methods )
+			) {
+				return false;
+			}
+
+			return true;
+		} else {
 			return false;
 		}
-
-		return true;
 	}
 
 	/**
