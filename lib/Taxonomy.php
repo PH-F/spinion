@@ -142,6 +142,10 @@ abstract class Taxonomy {
 				$rewrite['with_front'] = $this->with_front;
 			}
 
+            if ( isset( $this->hierarchical ) ) {
+                $rewrite['hierarchical'] = $this->hierarchical;
+            }
+
 			$args['rewrite'] = $rewrite;
 		}
 
