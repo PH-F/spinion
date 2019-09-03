@@ -73,19 +73,27 @@ class WordPress {
 	}
 
 	public function overridePageTemplates( $template ) {
-		if ( $template === '' || basename( $template ) == 'page.php' ) {
-			( new Page() )->view();
-			exit;
-		}
+        try {
+            if ( $template === '' || basename( $template ) == 'page.php' ) {
+                (new Page())->view();
 
-		if ( strpos( $template, '/controllers/' ) !== false ) {
-			$classname = basename( $template, '.php' );
-			$class     = 'Controllers\\' . $classname;
+                exit;
+            }
 
-			$page = new $class();
-			$page->view();
-			exit;
-		}
+            if ( strpos( $template, '/controllers/' ) !== false ) {
+                $classname = basename( $template, '.php' );
+                $class     = 'Controllers\\' . $classname;
+
+                $page = new $class();
+                $page->view();
+                exit;
+            }
+        } catch (\Exception $exception) {
+
+            /**
+             * @todo what kind of error reporting?
+             */
+        }
 
 		return $template;
 	}
