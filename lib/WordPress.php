@@ -74,7 +74,12 @@ class WordPress {
 
 	public function overridePageTemplates( $template ) {
 		if ( $template === '' || basename( $template ) == 'page.php' ) {
-			( new Page() )->view();
+		    try {
+                (new Page())->view();
+            } catch (\Exception $exception) {
+
+            }
+
 			exit;
 		}
 
