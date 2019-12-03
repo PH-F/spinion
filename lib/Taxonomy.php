@@ -12,6 +12,7 @@ abstract class Taxonomy {
 	public $public;
 	public $connection;
 
+	public $capabilities;
 	public $controller;
 	public $slug;
 	public $show_ui;
@@ -127,6 +128,10 @@ abstract class Taxonomy {
 			'public' => $this->public,
 		];
 
+        if ( isset( $this->capabilities ) ) {
+            $args['capabilities'] = $this->capabilities;
+        }
+
 		if ( isset( $this->show_ui ) ) {
 			$args['show_ui'] = $this->show_ui;
 		}
@@ -161,9 +166,9 @@ abstract class Taxonomy {
 			$args['show_in_nav_menus'] = $this->show_in_nav_menus;
 		}
 
-		if ( isset( $this->publicly_queryable ) ) {
-			$args['publicly_queryable'] = $this->publicly_queryable;
-		}
+        if ( isset( $this->publicly_queryable ) ) {
+            $args['publicly_queryable'] = $this->publicly_queryable;
+        }
 
 		return $args;
 	}

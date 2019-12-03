@@ -17,6 +17,7 @@ abstract class PostType {
 	public $show_ui;
 	public $query_var;
 	public $with_front;
+	public $capabilities;
 	public $capability_type;
 	public $hierarchical;
 	public $menu_position;
@@ -187,9 +188,13 @@ abstract class PostType {
 			$args['rewrite'] = $rewrite;
 		}
 
-		if ( isset( $this->capability_type ) ) {
-			$args['capability_type'] = $this->capability_type;
-		}
+        if ( isset( $this->capabilities ) ) {
+            $args['capabilities'] = $this->capabilities;
+        }
+
+        if ( isset( $this->capability_type ) ) {
+            $args['capability_type'] = $this->capability_type;
+        }
 
 		if ( isset( $this->hierarchical ) ) {
 			$args['hierarchical'] = $this->hierarchical;
