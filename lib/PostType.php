@@ -24,6 +24,7 @@ abstract class PostType {
 	public $menu_icon;
 	public $supports;
 	public $show_in_menu;
+	public $show_in_rest;
 	public $exclude_from_search;
 	public $publicly_queryable;
 
@@ -210,6 +211,10 @@ abstract class PostType {
 
 		if ( isset( $this->show_in_menu ) ) {
 			$args['show_in_menu'] = $this->show_in_menu;
+		}
+
+		if ( isset( $this->show_in_rest ) ) {
+			$args['show_in_rest'] = $this->show_in_rest;
 		}
 
 		if ( isset( $this->show_in_nav_menus ) ) {
