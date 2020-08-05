@@ -28,6 +28,8 @@ abstract class PostType {
 	public $exclude_from_search;
 	public $publicly_queryable;
 
+	public $init_priority = 10;
+
 	final public function __construct() {
 		if ( ! isset( $this->id ) ) {
 			throw new \Exception( get_class( $this ) . ' must have a $id' );
@@ -54,7 +56,7 @@ abstract class PostType {
 		}
 
 		if ( ! post_type_exists( $this->id ) ) {
-			add_action( 'init', [ $this, 'init' ] );
+			add_action( 'init', [ $this, 'init' ], $this->init_priority );
 			if ( isset( $this->controller ) ) {
 				add_action( 'template_redirect', [ $this, 'controllers' ], 1 );
 			} else {

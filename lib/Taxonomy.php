@@ -21,6 +21,8 @@ abstract class Taxonomy {
 	public $show_in_nav_menus;
 	public $publicly_queryable;
 
+	public $init_priority = 10;
+
 	final public function __construct() {
 		if ( ! isset( $this->id ) ) {
 			throw new \Exception( get_class( $this ) . ' must have a $id' );
@@ -47,7 +49,7 @@ abstract class Taxonomy {
 		}
 
 		if ( ! taxonomy_exists( $this->id ) ) {
-			add_action( 'init', [ $this, 'init' ] );
+			add_action( 'init', [ $this, 'init' ], $this->init_priority );
 			if ( isset( $this->controller ) ) {
 				add_action( 'template_redirect', [ $this, 'controllers' ], 1 );
 			} else {
