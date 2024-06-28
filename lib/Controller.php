@@ -10,7 +10,7 @@ abstract class Controller {
 
 	public function __construct( $params = [] ) {
 		// Initialize Context
-		$this->context = Timber::get_context();
+		$this->context = Timber::context();
 
 		if ( ! empty( $params ) ) {
 			$this->params = $params;
