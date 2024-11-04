@@ -10,9 +10,6 @@
         "php": ">=5.5",
         "timber/timber": "*"
     },
-    "require-dev": {
-        "phpunit/phpunit": "^6.1"
-    },
     "autoload": {
         "psr-4": {
             "Spinion\\": "lib"
