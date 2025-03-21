@@ -2,7 +2,6 @@
 
 namespace Spinion;
 
-use Doctrine\Common\Inflector\Inflector;
 use Exceptions\SpinionPostTypeException;
 
 abstract class PostType {
@@ -93,7 +92,10 @@ abstract class PostType {
 
 		if ( $this->public && is_single() && ! is_admin() ) {
 			try {
-				$class = 'Controllers\\' . Inflector::classify( $this->id );
+                $path = str_replace([' ', '_', '-'], '', ucwords(str_replace(['_', '-'], ' ', $this->id)));
+
+                $class = 'Controllers\\' . $path;
+
 				( new $class() )->single();
 			} catch ( SpinionPostTypeException $e ) {
 				echo $e->getMessage();
@@ -104,7 +106,9 @@ abstract class PostType {
 
 		if ( $this->has_archive && is_archive() && ! is_tax() && ! is_admin() ) {
 			try {
-				$class = 'Controllers\\' . Inflector::classify( $this->id );
+                $path = str_replace([' ', '_', '-'], '', ucwords(str_replace(['_', '-'], ' ', $this->id)));
+
+				$class = 'Controllers\\' . $path;
 				( new $class() )->archive();
 			} catch ( SpinionPostTypeException $e ) {
 				echo $e->getMessage();
