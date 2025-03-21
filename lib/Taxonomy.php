@@ -2,7 +2,6 @@
 
 namespace Spinion;
 
-use Doctrine\Common\Inflector\Inflector;
 use Exceptions\SpinionTaxonomyException;
 
 abstract class Taxonomy
@@ -87,7 +86,10 @@ abstract class Taxonomy
 
         if ($this->public && (isset($object->term_id) && term_exists($object->term_id)) && !is_admin()) {
             try {
-                $class  = 'Controllers\\' . Inflector::classify($this->id);
+                $path = str_replace([' ', '_', '-'], '', ucwords(str_replace(['_', '-'], ' ', $this->id)));
+
+                $class = 'Controllers\\' . $path;
+
                 $single = new $class();
                 $single->view();
             } catch (SpinionTaxonomyException $e) {
