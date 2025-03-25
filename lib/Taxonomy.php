@@ -61,6 +61,7 @@ abstract class Taxonomy
     public function init()
     {
         register_taxonomy($this->id, $this->connection, $this->args());
+
     }
 
     public function controllers()
